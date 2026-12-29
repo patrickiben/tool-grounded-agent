@@ -2,8 +2,10 @@
 
 **A grounding *harness* for agentic drafting — not a safe agent.** A tool-calling "agent" drafts a clinical adverse-event narrative by filling template slots **only** from a recorded tool-call ledger, and the assembled text is then re-validated by a vendored [`numguard`](https://github.com/patrickiben/numguard)-style guard. Provenance and grounding in two independent layers. *Agents WITH guardrails, not vibes.*
 
-![ci](https://github.com/patrickiben/tool-grounded-agent/actions/workflows/ci.yml/badge.svg)
+[![Continuous integration](https://github.com/patrickiben/tool-grounded-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/patrickiben/tool-grounded-agent/actions/workflows/ci.yml)
 &nbsp;·&nbsp; Python ≥ 3.9 · zero runtime dependencies · MIT
+
+[Run the scenarios](#quickstart-no-install-no-dependencies) · [Compare the two checks](#the-two-layer-boundary) · [Retrieval example](https://github.com/patrickiben/grounded-rag) · [Numeric checks](https://github.com/patrickiben/numguard)
 
 > **Read this first.** This is a grounding **harness**, not a safe autonomous agent. The "agent" is a **deterministic, scripted stand-in** for a function-calling LLM — *it is not a language model.* The rogue behaviors below are **author-written injections** chosen to exercise each guard layer, **not** bypasses discovered by an adversarial model. This demonstrates a guard *architecture*; it is **not** an adversarial-robustness evaluation. "Grounded" here means **traceable, not trustworthy.**
 
