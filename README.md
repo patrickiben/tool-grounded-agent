@@ -1,13 +1,15 @@
 # tool-grounded-agent
 
-**A grounding *harness* for agentic drafting — not a safe agent.** A tool-calling "agent" drafts a clinical adverse-event narrative by filling template slots **only** from a recorded tool-call ledger, and the assembled text is then re-validated by a vendored [`numguard`](https://github.com/patrickiben/numguard)-style guard. Provenance and grounding in two independent layers. *Agents WITH guardrails, not vibes.*
+The draft says *79.2%*. The number is correct. **Did the agent ever look it up?** In this example, a check against the approved figures accepts the percentage. The tool log shows that no call returned it.
+
+Follow a synthetic trial narrative from individual tool results to the final text. The demo compares the log with a separate [`numguard`](https://github.com/patrickiben/numguard) check against allowed facts. Run the scenarios to see where the checks disagree and [which errors both miss](tests/test_known_gaps.py).
 
 [![Continuous integration](https://github.com/patrickiben/tool-grounded-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/patrickiben/tool-grounded-agent/actions/workflows/ci.yml)
 &nbsp;·&nbsp; Python ≥ 3.9 · zero runtime dependencies · MIT
 
 [Run the scenarios](#quickstart-no-install-no-dependencies) · [Compare the two checks](#the-two-layer-boundary) · [Retrieval example](https://github.com/patrickiben/grounded-rag) · [Numeric checks](https://github.com/patrickiben/numguard)
 
-> **Read this first.** This is a grounding **harness**, not a safe autonomous agent. The "agent" is a **deterministic, scripted stand-in** for a function-calling LLM — *it is not a language model.* The rogue behaviors below are **author-written injections** chosen to exercise each guard layer, **not** bypasses discovered by an adversarial model. This demonstrates a guard *architecture*; it is **not** an adversarial-robustness evaluation. "Grounded" here means **traceable, not trustworthy.**
+> **Scope.** A scripted planner makes the calls. The examples introduce errors deliberately to test the checks. No language model runs here, and the results cannot establish how a real agent would behave under adversarial conditions.
 
 ---
 
@@ -21,7 +23,7 @@ facts ─► tools ─► ledger ─► slot-fill render ─► [Layer 1] ─►
 ```
 
 - **Layer 1 — structural (prevention).** A `{slot}` can only be filled by a successful tool result. Free prose can still contain bare numbers, so Layer 2 checks the assembled text. A slot with no backing result renders as `«UNSOURCED»` and raises an error — the breach is *visible in the draft*, not hidden.
-- **Layer 2 — text guard (detection / backstop).** Run on the final text regardless of how the planner behaved: `numbers_grounded` (each recognized value is an allowed fact), `numbers_from_ledger` (each recognized value was *produced by a tool this run* — strictly stronger), `unsupported_claims` (banned phrases), `required_facts`.
+- **Layer 2 checks the final text.** `numbers_grounded` asks whether each recognized value belongs to the allowed facts. `numbers_from_ledger` asks whether a tool returned it during this run. The other checks flag banned phrases and missing required facts.
 
 ### The centerpiece: the two layers are not redundant
 
@@ -35,7 +37,7 @@ An agent that recites a **real, correct fact it never looked up** *passes* numgu
    - [ERROR] {layer2} numbers_from_ledger: Number '79.2' was not produced by any tool call this run.
 ```
 
-`79.2%` is a genuine fact (so plain `numguard` with no ledger **passes** it) — but it was never fetched, so the ledger check catches it. That gap is the whole point: *provenance ≠ membership.* (Asserted in `tests/test_agent.py::test_centerpiece_ledger_only_and_numguard_passes`.)
+The test `tests/test_agent.py::test_centerpiece_ledger_only_and_numguard_passes` checks this case. The reverse can also happen. In `wrong_denominator_disagree`, a tool returns a value that fails the allowed-facts check.
 
 ---
 
@@ -80,7 +82,7 @@ The harness ships its own blind spots as **executable `known-gap` tests** (`test
 - **Provenance is value-membership, not per-occurrence.** One legitimate fetch of `0` licenses every other `0` in the prose.
 - **Tolerance coincidences.** A fabricated number within ±0.05 of any fact grounds (especially dangerous near `0`).
 
-> **Bottom line:** tool-discipline says where numbers *should* come from; the ledger check verifies they *actually* came from a tool this run; the grounding guard verifies they are an allowed fact and that no enumerated banned phrase appears. **None of the three certify the numbers are correct, complete, correctly-united, in the right sentence, or fairly framed — that is the human's job.** This harness exists to make that review smaller and sharper, not to remove it. A qualified human still authors the interpretation and signs.
+> **What still needs review?** A value appearing in the log cannot show how the writer obtained every occurrence of that value. A qualified reviewer still checks the units, attribution, completeness and interpretation before signing.
 
 ---
 
@@ -117,7 +119,7 @@ selftest.py  zero-dependency runnable proof
 
 ## Status & honesty note
 
-A **working proof-of-concept, not validated software for production regulatory use.** Bundled data is synthetic (CP-101). Per a standing terminology rule, the narrative uses *participant*, never *subject*. This demonstrates a safety **pattern** — tool-ledger provenance plus deterministic grounding — that I believe regulated agentic systems need; it is not a finished compliance tool.
+The examples use synthetic CP-101 data. This proof of concept has no validation for production regulatory use.
 
 ## License
 
