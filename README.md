@@ -113,7 +113,14 @@ tests/       agent, tools, render, guard, known gaps, exports, numeric contract,
 selftest.py  zero-dependency runnable proof
 ```
 
-`python -m pytest -q` runs the full suite. CI checks Python 3.9, 3.12 and 3.14, including self-test, CLI exports and an isolated installed-wheel import. Unknown/nonnumeric required facts, duplicate names and non-finite/negative tolerance settings raise `ValueError`; malformed draft numeric tokens fail the report.
+For the full test suite, install the development dependencies from the repository root.
+
+```bash
+python -m pip install '.[dev]'
+python -m pytest -q
+```
+
+CI checks Python 3.9, 3.12 and 3.14, including self-test, CLI exports and an isolated installed-wheel import. Unknown/nonnumeric required facts, duplicate names and non-finite/negative tolerance settings raise `ValueError`; malformed draft numeric tokens fail the report.
 
 ---
 
